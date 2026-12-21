@@ -3,6 +3,7 @@
 import csv
 import hmac
 import io
+import json
 import os
 import re
 import statistics
@@ -15,6 +16,8 @@ from fastapi.responses import RedirectResponse
 from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 from starlette.concurrency import run_in_threadpool
+
+from app.grounded_answers import answer_question
 
 
 def positive_setting(name: str, default: int, maximum: int) -> int:
@@ -258,3 +261,32 @@ async def analyze_csv(request: Request, x_api_key: str = Header(default="", desc
             raise HTTPException(413, f"Upload exceeds {MAX_BYTES} bytes")
         body.extend(chunk)
     return await run_in_threadpool(analyze, bytes(body))
+
+
+@app.post("/ask")
+async def ask_sales_question(request: Request, x_api_key: str = Header(default="")):
+    """Answer one supported question with explicit evidence from the uploaded CSV."""
+    if API_KEY and not hmac.compare_digest(x_api_key.encode(), API_KEY.encode()):
+        raise HTTPException(401, "Valid X-API-Key required")
+    if request.headers.get("content-type", "").split(";")[0].strip().lower() != "application/json":
+        raise HTTPException(415, "Send JSON with csv and question fields")
+    body = bytearray()
+    async for chunk in request.stream():
+        if len(body) + len(chunk) > MAX_BYTES:
+            raise HTTPException(413, f"Upload exceeds {MAX_BYTES} bytes")
+        body.extend(chunk)
+    try:
+        payload = json.loads(body)
+    except (ValueError, UnicodeDecodeError):
+        raise HTTPException(422, "Invalid JSON") from None
+    if not isinstance(payload, dict) or not isinstance(payload.get("csv"), str) or not isinstance(payload.get("question"), str):
+        raise HTTPException(422, "JSON must contain string csv and question fields")
+    try:
+        return await run_in_threadpool(_answer_csv, payload["csv"], payload["question"])
+    except ValueError as exc:
+        raise HTTPException(422, str(exc)) from None
+
+
+def _answer_csv(csv_text: str, question: str) -> dict:
+    analysis = analyze(csv_text.encode("utf-8"))
+    return answer_question(analysis, question)
