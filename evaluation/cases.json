@@ -1,0 +1,58 @@
+[
+  {
+    "id": "total",
+    "csv": "order_id,date,product,quantity,unit_price\nA1,2026-10-01,Pen,2,10.00\nA2,2026-10-02,Notebook,1,50.00\nA3,2026-10-02,Pen,1,10.00\n",
+    "question": "What is the total revenue?",
+    "expected_status": "answered",
+    "expected_intent": "total_revenue"
+  },
+  {
+    "id": "top",
+    "csv": "order_id,date,product,quantity,unit_price\nA1,2026-10-01,Pen,2,10.00\nA2,2026-10-02,Notebook,1,50.00\nA3,2026-10-02,Pen,1,10.00\n",
+    "question": "Which is the top product?",
+    "expected_status": "answered",
+    "expected_intent": "top_product"
+  },
+  {
+    "id": "count",
+    "csv": "order_id,date,product,quantity,unit_price\nA1,2026-10-01,Pen,2,10.00\nA2,2026-10-02,Notebook,1,50.00\nA3,2026-10-02,Pen,1,10.00\n",
+    "question": "How many orders?",
+    "expected_status": "answered",
+    "expected_intent": "count"
+  },
+  {
+    "id": "daily",
+    "csv": "order_id,date,product,quantity,unit_price\nA1,2026-10-01,Pen,2,10.00\nA2,2026-10-02,Notebook,1,50.00\nA3,2026-10-02,Pen,1,10.00\n",
+    "question": "Show daily revenue",
+    "expected_status": "answered",
+    "expected_intent": "daily"
+  },
+  {
+    "id": "flags",
+    "csv": "order_id,date,product,quantity,unit_price\nA1,2026-10-01,Pen,2,10.00\nA2,2026-10-02,Notebook,1,50.00\nA3,2026-10-02,Pen,1,10.00\n",
+    "question": "List anomaly flags",
+    "expected_status": "answered",
+    "expected_intent": "flags"
+  },
+  {
+    "id": "profit",
+    "csv": "order_id,date,product,quantity,unit_price\nA1,2026-10-01,Pen,2,10.00\nA2,2026-10-02,Notebook,1,50.00\nA3,2026-10-02,Pen,1,10.00\n",
+    "question": "What is net profit?",
+    "expected_status": "abstained",
+    "expected_intent": null
+  },
+  {
+    "id": "cause",
+    "csv": "order_id,date,product,quantity,unit_price\nA1,2026-10-01,Pen,2,10.00\nA2,2026-10-02,Notebook,1,50.00\nA3,2026-10-02,Pen,1,10.00\n",
+    "question": "Why did revenue drop?",
+    "expected_status": "abstained",
+    "expected_intent": null
+  },
+  {
+    "id": "ambiguous",
+    "csv": "order_id,date,product,quantity,unit_price\nA1,2026-10-01,Pen,2,10.00\nA2,2026-10-02,Notebook,1,50.00\nA3,2026-10-02,Pen,1,10.00\n",
+    "question": "How many orders and what is total revenue?",
+    "expected_status": "abstained",
+    "expected_intent": null
+  }
+]
