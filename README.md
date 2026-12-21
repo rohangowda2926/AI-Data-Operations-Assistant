@@ -37,6 +37,34 @@ curl -X POST http://127.0.0.1:8000/analyze -H "Content-Type: text/csv" --data-bi
 
 In Windows PowerShell use `curl.exe` for this command.
 
+## Grounded sales questions
+
+The `/ask` endpoint answers five supported question types from the same
+deterministic analysis used by `/analyze`: total revenue, top product by
+revenue, order or observation count, daily revenue, and review flags.
+Every answer carries explicit paths and values from the analysis result.
+Unsupported, ambiguous, or generic CSV questions return `abstained`.
+This feature has no LLM, no retrieval service, and no paid API. It is an
+evidence-first baseline for a future LLM-assisted interface.
+
+```sh
+curl -X POST http://127.0.0.1:8000/ask \
+  -H "Content-Type: application/json" \
+  -d '{"csv":"order_id,date,product,quantity,unit_price\nA1,2026-10-01,Pen,2,10.00\nA2,2026-10-02,Notebook,1,50.00\n","question":"What is total revenue?"}'
+```
+
+The response contains `status`, `intent`, `answer`, `evidence`, and
+`limitation`. The one-currency assumption applies here too. "Top" is
+ranked by revenue, not units or profit. Review flags are prompts for human
+inspection and do not establish fraud.
+
+Run `python -m evaluation.benchmark` to score the router on eight small,
+synthetic cases. The benchmark checks intent and abstention behavior; it
+does not measure performance on real users or claim LLM quality. API tests
+cover numerical grounding, ambiguous questions, authentication, and
+request limits. Uploads remain in memory and are not logged or persisted
+by the application code.
+
 ## CSV contract
 
 SignalDesk also has a universal profiling mode for arbitrary CSV schemas. If the columns do not match a known sales format, it reports row/column counts, duplicate rows, missing values, inferred numeric/date/text types, numeric ranges and outliers, and common categorical values. It describes file structure without guessing business meaning. The native format uses `order_id,date,product,quantity,unit_price` (any column order). The app also accepts common sales exports when they contain `Order ID`, `Order Date`, `Item Type`, `Units Sold`, and `Unit Price`; extra columns such as `Region`, `Country`, `Total Revenue`, and `Total Profit` are ignored, and dates such as `5/28/2010` are converted automatically. Walmart weekly exports with `Store`, `Date`, and `Weekly_Sales` are also supported. Those rows are treated as store-week observations with quantity set to 1 because the file does not contain unit counts; the response labels this format and explains the limitation. UTF-8/BOM accepted; quoted fields supported. One row per unique order or store-week observation, one currency per file. Dates use YYYY-MM-DD in the native format. Quantity is a positive integer up to 1,000,000. Prices are finite, nonnegative, at most 1,000,000,000 and two decimal places. Returns, discounts, taxes and mixed currencies are outside this MVP.
